@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "documents": [
+    {
+      "filename": "retention.md",
+      "title": "Records Retention",
+      "department": "Legal",
+      "classification": "Internal",
+      "text": "# Retention\n\nBusiness records are retained for seven years unless a legal hold applies."
+    },
+    {
+      "filename": "access.md",
+      "title": "Privileged Access",
+      "department": "Engineering",
+      "classification": "Internal",
+      "text": "# Authentication\n\nPrivileged accounts require multi-factor authentication on every sign-in."
+    },
+    {
+      "filename": "kubernetes.md",
+      "title": "Kubernetes Runbook",
+      "department": "Engineering",
+      "classification": "Internal",
+      "text": "# Rollback\n\nUse kubectl rollout undo deployment to roll back a failed Kubernetes release."
+    },
+    {
+      "filename": "expenses.md",
+      "title": "Expense Policy",
+      "department": "Finance",
+      "classification": "Internal",
+      "text": "# Reimbursement\n\nSubmit receipts within thirty days to receive expense reimbursement."
+    }
+  ],
+  "questions": [
+    {
+      "query": "How long are business records kept?",
+      "relevant_titles": ["Records Retention"]
+    },
+    {
+      "query": "What protects privileged account sign-ins?",
+      "relevant_titles": ["Privileged Access"]
+    },
+    {
+      "query": "How do I reverse a failed Kubernetes rollout?",
+      "relevant_titles": ["Kubernetes Runbook"]
+    },
+    {
+      "query": "When must I submit reimbursement receipts?",
+      "relevant_titles": ["Expense Policy"]
+    }
+  ]
+}

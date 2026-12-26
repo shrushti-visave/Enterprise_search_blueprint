@@ -5,9 +5,10 @@ Revises:
 Create Date: 2026-12-24
 """
 
-from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision = "0001_initial_schema"
 down_revision = None
@@ -20,7 +21,11 @@ def upgrade() -> None:
         "tenants",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column("name", sa.String(length=255), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+        ),
         sa.UniqueConstraint("name", name="uq_tenant_name"),
     )
 
@@ -31,8 +36,12 @@ def upgrade() -> None:
         sa.Column("external_subject", sa.String(length=255), nullable=False),
         sa.Column("display_name", sa.String(length=255), nullable=False),
         sa.Column("status", sa.String(length=32), nullable=False),
-        sa.ForeignKeyConstraint(["tenant_id"], ["tenants.id"], ondelete="CASCADE"),
-        sa.UniqueConstraint("tenant_id", "external_subject", name="uq_user_identity"),
+        sa.ForeignKeyConstraint(
+            ["tenant_id"], ["tenants.id"], ondelete="CASCADE"
+        ),
+        sa.UniqueConstraint(
+            "tenant_id", "external_subject", name="uq_user_identity"
+        ),
     )
 
     op.create_table(
@@ -40,7 +49,9 @@ def upgrade() -> None:
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column("tenant_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("name", sa.String(length=255), nullable=False),
-        sa.ForeignKeyConstraint(["tenant_id"], ["tenants.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["tenant_id"], ["tenants.id"], ondelete="CASCADE"
+        ),
         sa.UniqueConstraint("tenant_id", "name", name="uq_role_name"),
     )
 
@@ -65,45 +76,92 @@ def upgrade() -> None:
         sa.Column("version", sa.String(length=64), nullable=False),
         sa.Column("effective_date", sa.Date(), nullable=True),
         sa.Column("content_checksum", sa.String(length=64), nullable=False),
-        sa.Column("status", sa.Enum("pending", "indexed", "failed", "deleted", name="documentstatus"), nullable=False),
+        sa.Column(
+            "status",
+            sa.Enum(
+                "pending",
+                "indexed",
+                "failed",
+                "deleted",
+                name="documentstatus",
+            ),
+            nullable=False,
+        ),
         sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
-        sa.ForeignKeyConstraint(["tenant_id"], ["tenants.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["owner_id"], ["users.id"], ondelete="RESTRICT"),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+        ),
+        sa.ForeignKeyConstraint(
+            ["tenant_id"], ["tenants.id"], ondelete="CASCADE"
+        ),
+        sa.ForeignKeyConstraint(
+            ["owner_id"], ["users.id"], ondelete="RESTRICT"
+        ),
     )
 
     op.create_table(
         "document_acl",
-        sa.Column("document_id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("principal_type", sa.Enum("user", "role", "department", name="principaltype"), primary_key=True),
+        sa.Column(
+            "document_id", postgresql.UUID(as_uuid=True), primary_key=True
+        ),
+        sa.Column(
+            "principal_type",
+            sa.Enum("user", "role", "department", name="principaltype"),
+            primary_key=True,
+        ),
         sa.Column("principal_id", sa.String(length=255), primary_key=True),
-        sa.Column("permission", sa.Enum("read", name="permission"), primary_key=True),
-        sa.ForeignKeyConstraint(["document_id"], ["documents.id"], ondelete="CASCADE"),
+        sa.Column(
+            "permission", sa.Enum("read", name="permission"), primary_key=True
+        ),
+        sa.ForeignKeyConstraint(
+            ["document_id"], ["documents.id"], ondelete="CASCADE"
+        ),
     )
 
     op.create_table(
         "chunks",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("document_id", postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column(
+            "document_id", postgresql.UUID(as_uuid=True), nullable=False
+        ),
         sa.Column("chunk_index", sa.Integer(), nullable=False),
         sa.Column("text_hash", sa.String(length=64), nullable=False),
         sa.Column("text", sa.Text(), nullable=False),
         sa.Column("page_start", sa.Integer(), nullable=True),
         sa.Column("page_end", sa.Integer(), nullable=True),
         sa.Column("section", sa.String(length=1024), nullable=True),
-        sa.Column("parent_chunk_id", postgresql.UUID(as_uuid=True), nullable=True),
+        sa.Column(
+            "parent_chunk_id", postgresql.UUID(as_uuid=True), nullable=True
+        ),
         sa.Column("chunking_profile", sa.String(length=64), nullable=False),
         sa.Column("status", sa.String(length=32), nullable=False),
-        sa.ForeignKeyConstraint(["document_id"], ["documents.id"], ondelete="CASCADE"),
-        sa.UniqueConstraint("document_id", "chunk_index", "chunking_profile", name="uq_chunk_position"),
+        sa.ForeignKeyConstraint(
+            ["document_id"], ["documents.id"], ondelete="CASCADE"
+        ),
+        sa.UniqueConstraint(
+            "document_id",
+            "chunk_index",
+            "chunking_profile",
+            name="uq_chunk_position",
+        ),
     )
-    op.create_index("ix_chunks_document_status", "chunks", ["document_id", "status"])
+    op.create_index(
+        "ix_chunks_document_status", "chunks", ["document_id", "status"]
+    )
 
     op.create_table(
         "ingestion_jobs",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("document_id", postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column(
+            "document_id", postgresql.UUID(as_uuid=True), nullable=False
+        ),
         sa.Column("job_type", sa.String(length=32), nullable=False),
         sa.Column("status", sa.String(length=32), nullable=False),
         sa.Column("checksum", sa.String(length=64), nullable=False),
@@ -111,13 +169,17 @@ def upgrade() -> None:
         sa.Column("error", sa.Text(), nullable=True),
         sa.Column("started_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("completed_at", sa.DateTime(timezone=True), nullable=True),
-        sa.ForeignKeyConstraint(["document_id"], ["documents.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["document_id"], ["documents.id"], ondelete="CASCADE"
+        ),
     )
 
     op.create_table(
         "outbox_events",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("aggregate_id", postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column(
+            "aggregate_id", postgresql.UUID(as_uuid=True), nullable=False
+        ),
         sa.Column("event_type", sa.String(length=64), nullable=False),
         sa.Column("payload", postgresql.JSONB(), nullable=False),
         sa.Column("published_at", sa.DateTime(timezone=True), nullable=True),
@@ -134,18 +196,30 @@ def upgrade() -> None:
         sa.Column("difficulty", sa.String(length=32), nullable=False),
         sa.Column("expected_role", sa.String(length=255), nullable=False),
         sa.Column("split", sa.String(length=16), nullable=False),
-        sa.ForeignKeyConstraint(["tenant_id"], ["tenants.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["tenant_id"], ["tenants.id"], ondelete="CASCADE"
+        ),
     )
 
     op.create_table(
         "relevance_labels",
-        sa.Column("question_id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column(
+            "question_id", postgresql.UUID(as_uuid=True), primary_key=True
+        ),
         sa.Column("chunk_id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("document_id", postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column(
+            "document_id", postgresql.UUID(as_uuid=True), nullable=False
+        ),
         sa.Column("relevance_grade", sa.Integer(), nullable=False),
-        sa.ForeignKeyConstraint(["question_id"], ["evaluation_questions.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["chunk_id"], ["chunks.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["document_id"], ["documents.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["question_id"], ["evaluation_questions.id"], ondelete="CASCADE"
+        ),
+        sa.ForeignKeyConstraint(
+            ["chunk_id"], ["chunks.id"], ondelete="CASCADE"
+        ),
+        sa.ForeignKeyConstraint(
+            ["document_id"], ["documents.id"], ondelete="CASCADE"
+        ),
     )
 
     op.create_table(
@@ -161,8 +235,14 @@ def upgrade() -> None:
         sa.Column("latency_ms", sa.Integer(), nullable=False),
         sa.Column("token_usage", postgresql.JSONB(), nullable=False),
         sa.Column("cost_usd", sa.String(length=32), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
-        sa.ForeignKeyConstraint(["tenant_id"], ["tenants.id"], ondelete="CASCADE"),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+        ),
+        sa.ForeignKeyConstraint(
+            ["tenant_id"], ["tenants.id"], ondelete="CASCADE"
+        ),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
     )
 

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from bs4 import BeautifulSoup
 
 from app.ingestion.models import (
@@ -10,7 +12,9 @@ from app.ingestion.parsers.base import BaseParser
 
 
 class HTMLParser(BaseParser):
-    def parse(self, content: bytes, filename: str) -> ParsedDocument:
+    def parse(
+        self, content: bytes, filename: str, document_id: UUID
+    ) -> ParsedDocument:
         html = content.decode("utf-8", errors="replace")
         soup = BeautifulSoup(html, "html.parser")
 
@@ -37,5 +41,6 @@ class HTMLParser(BaseParser):
             source_type=SourceType.HTML,
             filename=filename,
             checksum=checksum_bytes(content),
+            document_id=document_id,
             blocks=blocks,
         )

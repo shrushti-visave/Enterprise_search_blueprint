@@ -21,11 +21,14 @@ class Chunker:
         pieces: list[Chunk] = []
 
         for block in parsed.blocks:
+            if not block.text.strip():
+                continue
             for text_piece in self._split_text(block.text):
                 text_hash = sha256(text_piece.encode("utf-8")).hexdigest()
                 chunk_id = uuid5(
                     NAMESPACE_URL,
-                    f"enterprise-search-chunk:{parsed.checksum}:{text_hash}:{len(pieces)}",
+                    "enterprise-search-chunk:"
+                    f"{parsed.document_id}:{text_hash}:{len(pieces)}",
                 )
                 pieces.append(
                     Chunk(

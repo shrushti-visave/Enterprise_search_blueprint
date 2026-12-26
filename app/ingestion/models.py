@@ -31,6 +31,7 @@ class ParsedDocument(BaseModel):
     source_type: SourceType
     filename: str
     checksum: str
+    document_id: UUID
     blocks: list[ParsedBlock]
 
 
@@ -48,6 +49,11 @@ class IngestionResult(BaseModel):
     document_id: UUID
     checksum: str
     source_type: SourceType
+    metadata: DocumentMetadata
+    tenant_id: str = "local"
+    owner_id: str = "local-system"
+    access_roles: set[str] = Field(default_factory=set)
+    access_department: str | None = None
     chunk_count: int
     chunks: list[Chunk]
     duplicated: bool = False
@@ -57,5 +63,17 @@ def checksum_bytes(content: bytes) -> str:
     return sha256(content).hexdigest()
 
 
-def stable_document_id(checksum: str) -> UUID:
-    return uuid5(NAMESPACE_URL, f"enterprise-search-document:{checksum}")
+def stable_document_id(
+    checksum: str,
+    metadata: DocumentMetadata,
+    source_type: SourceType,
+    access_scope: str = "local",
+) -> UUID:
+    metadata_hash = sha256(
+        metadata.model_dump_json().encode("utf-8")
+    ).hexdigest()
+    return uuid5(
+        NAMESPACE_URL,
+        "enterprise-search-document:"
+        f"{source_type}:{checksum}:{metadata_hash}:{access_scope}",
+    )

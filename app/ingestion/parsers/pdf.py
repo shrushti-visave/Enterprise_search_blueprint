@@ -1,4 +1,5 @@
 from io import BytesIO
+from uuid import UUID
 
 from pypdf import PdfReader
 
@@ -12,7 +13,9 @@ from app.ingestion.parsers.base import BaseParser
 
 
 class PDFParser(BaseParser):
-    def parse(self, content: bytes, filename: str) -> ParsedDocument:
+    def parse(
+        self, content: bytes, filename: str, document_id: UUID
+    ) -> ParsedDocument:
         reader = PdfReader(BytesIO(content))
         blocks: list[ParsedBlock] = []
 
@@ -34,5 +37,6 @@ class PDFParser(BaseParser):
             source_type=SourceType.PDF,
             filename=filename,
             checksum=checksum_bytes(content),
+            document_id=document_id,
             blocks=blocks,
         )

@@ -2,6 +2,9 @@
 .env
 .pip-cache/
 .pip-tmp/
+.cache/
+.tools/
+.tools-tmp/
 *.egg-info/
 __pycache__/
 *.py[cod]

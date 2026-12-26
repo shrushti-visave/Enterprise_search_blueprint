@@ -16,10 +16,23 @@ dependencies = [
   "pypdf>=5.1,<7",
   "beautifulsoup4>=4.12,<5",
   "markdown-it-py>=3.0,<4",
+  "rank-bm25>=0.2,<1",
+  "PyJWT>=2.10,<3",
+  "prometheus-client>=0.21,<1",
 ]
 
 [project.optional-dependencies]
 docling = ["docling>=2.15,<3"]
+retrieval = [
+  "qdrant-client>=1.13,<2",
+  "sentence-transformers>=3.3,<6",
+]
+observability = [
+  "opentelemetry-api>=1.28,<2",
+  "opentelemetry-sdk>=1.28,<2",
+  "opentelemetry-instrumentation-fastapi>=0.49b0,<1",
+  "opentelemetry-exporter-otlp-proto-http>=1.28,<2",
+]
 
 dev = [
   "httpx>=0.28,<1",

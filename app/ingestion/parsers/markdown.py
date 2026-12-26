@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from markdown_it import MarkdownIt
 
 from app.ingestion.models import (
@@ -10,7 +12,9 @@ from app.ingestion.parsers.base import BaseParser
 
 
 class MarkdownParser(BaseParser):
-    def parse(self, content: bytes, filename: str) -> ParsedDocument:
+    def parse(
+        self, content: bytes, filename: str, document_id: UUID
+    ) -> ParsedDocument:
         text = content.decode("utf-8", errors="replace")
         tokens = MarkdownIt("commonmark").parse(text)
         blocks: list[ParsedBlock] = []
@@ -37,5 +41,6 @@ class MarkdownParser(BaseParser):
             source_type=SourceType.MARKDOWN,
             filename=filename,
             checksum=checksum_bytes(content),
+            document_id=document_id,
             blocks=blocks,
         )
